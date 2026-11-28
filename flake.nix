@@ -17,25 +17,21 @@
       inherit (nixpkgs) lib;
 
       eachSystem = lib.flip lib.mapAttrs (
-        lib.genAttrs (import systems) (system: import nixpkgs { inherit system; })
+        lib.genAttrs (import systems) (system: nixpkgs.legacyPackages.${system})
       );
+
+      package = pkgs: pkgs.callPackage ./package.nix { version = self.shortRev or "latest"; };
     in
 
     {
+      overlays.default = final: prev: {
+        vimPlugins = prev.vimPlugins.extend (_: _: { navitron-nvim = package final; });
+      };
+
       packages = eachSystem (
         system: pkgs: rec {
           default = navitron-nvim;
-
-          navitron-nvim = pkgs.vimUtils.buildVimPlugin {
-            pname = "navitron.nvim";
-            version = self.shortRev or "latest";
-            src = lib.fileset.toSource {
-              root = ./.;
-              fileset = lib.fileset.difference ./. (
-                lib.fileset.fileFilter (file: lib.hasSuffix "_spec.lua" file.name) ./.
-              );
-            };
-          };
+          navitron-nvim = package pkgs;
         }
       );
 
