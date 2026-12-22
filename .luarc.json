@@ -4,6 +4,7 @@
     "version": "LuaJIT"
   },
   "workspace": {
+    "ignoreDir": [".claude"],
     "library": [
       "$VIMRUNTIME/lua",
       "${3rd}/luv/library",
