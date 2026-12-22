@@ -2,27 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
 
-- `package.nix` and a flake overlay (`overlays.default`) build the plugin with
-  the caller's nixpkgs, sparing them a second package set to evaluate.
-- Listings on screen refresh when Neovim regains focus. The cursor stays on its
-  entry if lines move.
-- Listings set the buffer's working directory (`:help :bcd`), so `:!` and `gf`
-  work relative to what you see.
+- `package.nix` and a flake overlay (`overlays.default`) build the plugin with the caller's nixpkgs, sparing them a second package set to evaluate.
+- Listings on screen refresh when Neovim regains focus. The cursor stays on its entry if lines move.
+- Listings set the buffer's working directory (`:help :bcd`), so `:!` and `gf` work relative to what you see.
 
 ### Changed
 
-- Entries are highlighted with extmarks instead of syntax rules. Highlight group
-  names are unchanged.
+- Entries are highlighted with extmarks instead of syntax rules. Highlight group names are unchanged.
 - Neovim 0.13 is now required.
-- Large directories open several times faster. They are read with `vim.fs.dir()`
-  and scanned once per visit instead of three or four times.
+- Large directories open several times faster. They are read with `vim.fs.dir()` and scanned once per visit instead of three or four times.
 - Symlink targets are virtual text. Yanks and searches only see the link's name.
 - Failed deletes are reported.
 - `b:navitron` only holds the `path`. The `directory` list is gone.
@@ -31,12 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Yanks, searches, and motions no longer trip over a concealed `{type}:` prefix.
-  Buffer lines contain only what you see.
-- Directories with special characters in their name (`[`, `*`, `$`) list their
-  contents instead of appearing empty.
-- Creating, renaming, and moving refuse to overwrite existing files. Failed moves
-  are reported.
+- Yanks, searches, and motions no longer trip over a concealed `{type}:` prefix. Buffer lines contain only what you see.
+- Directories with special characters in their name (`[`, `*`, `$`) list their contents instead of appearing empty.
+- Creating, renaming, and moving refuse to overwrite existing files. Failed moves are reported.
 - Redrawing a shorter listing no longer overwrites the unnamed register.
 
 ## [0.4.0] - 2026-09-09
@@ -48,8 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The file and directory pickers fall back to `fdfind`.
-- Symlinks display their target exactly as stored on disk, so relative links no
-  longer expand to a full path.
+- Symlinks display their target exactly as stored on disk, so relative links no longer expand to a full path.
 
 ### Fixed
 
