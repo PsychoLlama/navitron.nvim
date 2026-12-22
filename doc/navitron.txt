@@ -42,7 +42,7 @@ There are several actions built in:
 - open: Open the file or directory under the cursor.
 - new_file: Create a new file.
 - new_directory: Create a new directory.
-- delete: Delete the file or directory under the cursor (in the background).
+- delete: Delete the file or directory under the cursor. Cancel with CTRL-C.
 - open_new_file: Create a new file and open it.
 - open_new_directory: Create a new directory and open it.
 - rename: Rename the file or directory under the cursor (only filename) 

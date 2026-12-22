@@ -60,8 +60,26 @@ function M.open_home()
   navitron.open(homedir)
 end
 
+--- Check if something exists at the path, and complain if so. Guards against
+--- silently overwriting files.
+--- @param path string
+--- @return boolean
+local function is_taken(path)
+  -- `lstat` also catches broken symlinks.
+  if not vim.uv.fs_lstat(path) then
+    return false
+  end
+
+  vim.notify('Navitron: Already exists: ' .. path, vim.log.levels.ERROR)
+  return true
+end
+
 local function create_file(name, callback)
   local absolute_path = vim.fs.joinpath(vim.b.navitron.path, name)
+
+  if is_taken(absolute_path) then
+    return
+  end
 
   vim.fn.writefile({}, absolute_path)
   require('navitron.render').render()
@@ -74,6 +92,10 @@ end
 
 local function create_directory(name, callback)
   local absolute_path = vim.fs.joinpath(vim.b.navitron.path, name)
+
+  if is_taken(absolute_path) then
+    return
+  end
 
   vim.fn.mkdir(absolute_path)
   require('navitron.render').render()
@@ -128,8 +150,8 @@ function M.open_new_directory()
   end)
 end
 
---- Recursively delete the file or directory under the cursor. Runs in the
---- background, since large directories can take a while.
+--- Recursively delete the file or directory under the cursor. Blocks until it
+--- finishes so the listing never shows something half deleted. `<C-c>` cancels.
 function M.delete()
   local entry = get_file_or_directory_under_cursor()
 
@@ -141,36 +163,53 @@ function M.delete()
     return
   end
 
-  local buffer = vim.api.nvim_get_current_buf()
+  -- Clear the confirmation first, or both messages trigger a hit-enter prompt.
+  vim.cmd.redraw()
+  vim.api.nvim_echo({
+    { 'Deleting ' .. entry.name .. '... (<C-c> to cancel)' },
+  }, false, {})
+  vim.cmd.redraw()
 
-  -- YOLO. Detached so quitting doesn't leave it half deleted.
-  vim.system(
-    { 'rm', '-rf', '--', entry.path },
-    { detach = true },
-    vim.schedule_wrap(function(result)
-      if result.code ~= 0 then
-        vim.notify(
-          'Navitron: ' .. vim.trim(result.stderr),
-          vim.log.levels.ERROR
-        )
-      end
+  -- YOLO. Waiting on a process (unlike `vim.fn.delete`) can be interrupted.
+  local command = vim.system({ 'rm', '-rf', '--', entry.path })
+  local finished, result = pcall(command.wait, command)
 
-      -- The buffer could be hidden or gone by now.
-      if vim.api.nvim_buf_is_valid(buffer) and vim.b[buffer].navitron then
-        require('navitron.render').render(buffer)
-      end
-    end)
-  )
+  vim.api.nvim_echo({ { '' } }, false, {})
+  require('navitron.render').render()
+
+  if not finished then
+    vim.notify(
+      'Navitron: Stopped. ' .. entry.name .. ' may be partially deleted.',
+      vim.log.levels.WARN
+    )
+  elseif result.code ~= 0 then
+    vim.notify('Navitron: ' .. vim.trim(result.stderr), vim.log.levels.ERROR)
+  end
 end
 
+--- @param entry navitron.Entry
+--- @param path string Relative paths resolve from the directory on screen.
 local function move_entry(entry, path)
-  local new_path = path:gsub('/$', '')
-  vim.fn.mkdir(vim.fn.fnamemodify(new_path, ':h'), 'p')
+  local new_path = vim.fn.fnamemodify(path, ':p'):gsub('/+$', '')
 
-  vim.fn.rename(entry.path, new_path)
+  if new_path == entry.path or is_taken(new_path) then
+    return
+  end
+
+  local ok, result = pcall(function()
+    vim.fn.mkdir(vim.fn.fnamemodify(new_path, ':h'), 'p')
+    return vim.fn.rename(entry.path, new_path)
+  end)
+
+  if not ok or result ~= 0 then
+    vim.notify(
+      ("Navitron: Couldn't move %s to %s"):format(entry.name, new_path),
+      vim.log.levels.ERROR
+    )
+  end
 
   require('navitron.render').render()
-  utils.focus_cursor_over_path(path)
+  utils.focus_cursor_over_path(new_path)
 end
 
 --- Rename the entry under the cursor.
@@ -182,7 +221,7 @@ function M.rename()
   end
 
   vim.ui.input({ prompt = 'Rename' }, function(target_name)
-    if not target_name then
+    if not target_name or target_name == '' then
       return
     end
 
@@ -207,7 +246,7 @@ function M.move()
     default = entry.path,
     completion = 'file',
   }, function(new_path)
-    if new_path then
+    if new_path and new_path ~= '' then
       move_entry(entry, new_path)
     end
   end)
