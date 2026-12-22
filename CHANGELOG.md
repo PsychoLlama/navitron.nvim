@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 
 - `package.nix` and a flake overlay (`overlays.default`) build the plugin with the caller's nixpkgs, sparing them a second package set to evaluate.
@@ -81,7 +83,8 @@ First tagged release (unstable).
 - Statusline updates to reflect the current directory.
 - Configurable actions and keymaps, overridable through `setup`.
 
-[Unreleased]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/PsychoLlama/navitron.nvim/compare/v0.1.0...v0.2.0
