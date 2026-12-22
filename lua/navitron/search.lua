@@ -1,78 +1,60 @@
-local IGNORED_LISTINGS = {
-  ['..'] = true,
-  ['.'] = true,
+--- Display order for each entry type.
+local TYPE_ORDER = {
+  directory = 1,
+  file = 2,
+  link = 3,
+  socket = 4,
+  block = 5,
+  char = 6,
+  fifo = 7,
+  unknown = 8,
 }
-
-local function read_directory(directory)
-  local visible = vim.fn.glob(directory .. '/*', false, true, true)
-  local hidden = vim.fn.glob(directory .. '/.*', false, true, true)
-
-  return vim.fn.extend(visible, hidden)
-end
-
-local function to_entry(_, path)
-  local result = { type = vim.fn.getftype(path), path = path }
-
-  result.path = result.path:gsub('/$', '')
-  result.name = vim.fn.fnamemodify(result.path, ':t')
-  result.pretty_name = result.name
-
-  if result.type == 'dir' then
-    result.pretty_name = result.pretty_name .. '/'
-  end
-
-  if result.type == 'link' then
-    result.target = vim.uv.fs_readlink(path) or vim.fn.resolve(path)
-  end
-
-  return result
-end
-
-local function order(item1, item2)
-  local ordering = {
-    'dir',
-    'file',
-    'link',
-    'socket',
-    'bdev',
-    'cdev',
-    'fifo',
-    'other',
-  }
-
-  -- Sort by entry type
-  if item1.type ~= item2.type then
-    return vim.fn.index(ordering, item1.type)
-      - vim.fn.index(ordering, item2.type)
-  end
-
-  -- Sort by name
-  if item1.pretty_name < item2.pretty_name then
-    return -1
-  end
-
-  return 1
-end
-
-local function should_show_entry(_, entry)
-  return IGNORED_LISTINGS[entry.name] == nil
-end
 
 --- A single filesystem entry within a directory listing.
 --- @class navitron.Entry
---- @field type string The `getftype` of the entry (e.g. 'dir', 'file', 'link').
+--- @field type string The libuv type (e.g. 'directory', 'file', 'link').
 --- @field path string Absolute path to the entry.
 --- @field name string The entry's basename.
 --- @field pretty_name string The basename, decorated for display.
 --- @field target? string For links, the raw target as stored on disk.
 
+--- @param entry1 navitron.Entry
+--- @param entry2 navitron.Entry
+local function comes_before(entry1, entry2)
+  if entry1.type ~= entry2.type then
+    return TYPE_ORDER[entry1.type] < TYPE_ORDER[entry2.type]
+  end
+
+  return entry1.pretty_name < entry2.pretty_name
+end
+
 --- Enumerate a directory and return a list of results.
 --- @param directory string
 --- @return navitron.Entry[]
 return function(directory)
-  local entries = vim.fn.map(read_directory(directory), to_entry)
+  local entries = {}
+  local prefix = directory:gsub('/*$', '') .. '/'
 
-  return vim.fn.uniq(
-    vim.fn.sort(vim.fn.filter(entries, should_show_entry), order)
-  ) --[[@as navitron.Entry[] ]]
+  -- `plain` keeps directories named like `$HOME` or `~` from expanding.
+  for name, type in vim.fs.dir(directory, { plain = true }) do
+    --- @type navitron.Entry
+    local entry = {
+      type = TYPE_ORDER[type] and type or 'unknown',
+      path = prefix .. name,
+      name = name,
+      pretty_name = name,
+    }
+
+    if type == 'directory' then
+      entry.pretty_name = name .. '/'
+    elseif type == 'link' then
+      entry.target = vim.uv.fs_readlink(entry.path) or '?'
+    end
+
+    table.insert(entries, entry)
+  end
+
+  table.sort(entries, comes_before)
+
+  return entries
 end

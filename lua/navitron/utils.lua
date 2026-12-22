@@ -2,7 +2,7 @@ local M = {}
 
 --- Find the file path in the entry and set the cursor to match.
 function M.focus_cursor_over_path(directory)
-  for index, value in ipairs(vim.b.navitron.directory) do
+  for index, value in ipairs(require('navitron.listing').get()) do
     if value.path == directory then
       vim.fn.cursor(index, 1)
     end

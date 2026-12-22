@@ -3,7 +3,6 @@ local M = {}
 --- Buffer-local state for a Navitron buffer (`vim.b.navitron`).
 --- @class navitron.State
 --- @field path string The directory the buffer is displaying.
---- @field directory navitron.Entry[] The entries within that directory.
 
 --- Plugin-global state (`vim.g.navitron`).
 --- @class navitron.GlobalState
@@ -25,15 +24,34 @@ local function initialize_navitron_buffer(path)
   setlocal('wrap', true)
 
   -- Remove trailing slashes to simplify downstream scripts.
-  local normalized_path = path:gsub('/$', '')
+  local normalized_path = path:gsub('/+$', '')
 
   --- @type navitron.State
   vim.b.navitron = {
-    path = normalized_path,
-    directory = require('navitron.search')(normalized_path),
+    path = normalized_path == '' and '/' or normalized_path,
   }
 
   require('navitron.keymap').init()
+end
+
+--- Set while `open(...)` is switching buffers.
+local is_opening = false
+
+--- Edit a directory. This fires `BufEnter`, which calls `open(...)` again. Block
+--- the inner call so the directory is only read and drawn once.
+--- @param path string
+local function edit_directory(path)
+  is_opening = true
+  local ok, err = pcall(vim.api.nvim_cmd, {
+    cmd = 'edit',
+    args = { path },
+    magic = { file = false, bar = false },
+  }, {})
+  is_opening = false
+
+  if not ok then
+    error(err, 0)
+  end
 end
 
 --- @param config? navitron.Config
@@ -42,6 +60,9 @@ function M.setup(config)
   -- See `:help netrw-noload`
   vim.g.loaded_netrw = true
   vim.g.loaded_netrwPlugin = true
+
+  -- Same for its successor. See `:help g:loaded_nvim_dir_plugin`
+  vim.g.loaded_nvim_dir_plugin = true
 
   -- Initialize global state.
   --- @type navitron.GlobalState
@@ -56,6 +77,10 @@ end
 --- Open the directory with Navitron. Replaces the current window.
 --- @param directory_path string
 function M.open(directory_path)
+  if is_opening then
+    return
+  end
+
   if vim.fn.isdirectory(directory_path) == 0 then
     error('Navitron: Not a directory: ' .. directory_path)
   end
@@ -63,10 +88,7 @@ function M.open(directory_path)
   -- `open(...)` can be called from existing buffers. Make sure we're
   -- operating in a new buffer, rather than overwriting an old.
   if vim.fn.expand('%:p') ~= directory_path then
-    vim.api.nvim_cmd({
-      cmd = 'edit',
-      args = { directory_path },
-    }, {})
+    edit_directory(directory_path)
   end
 
   if vim.b.navitron == nil then

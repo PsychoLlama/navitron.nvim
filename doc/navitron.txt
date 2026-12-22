@@ -16,12 +16,14 @@ for directory management, and faster loading.
 I built this file browser for my own needs. I'm gonna break stuff and overfit
 it to my own workflow.
 
+Requires Neovim 0.13 or newer.
+
 ==============================================================================
 SETUP                                                           *navitron-setup*
 
 Nothing happens unless you call the setup function. This MUST happen in your
-vimrc before all plugins load, otherwise netrw thinks its invited and takes
-over your buffers. Fight back, call `setup()`.
+vimrc before all plugins load, otherwise netrw (or its successor, |dir.lua|)
+thinks its invited and takes over your buffers. Fight back, call `setup()`.
 >
   require('navitron').setup()
 

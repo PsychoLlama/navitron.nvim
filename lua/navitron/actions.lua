@@ -5,8 +5,7 @@ local utils = require('navitron.utils')
 local M = {}
 
 local function get_file_or_directory_under_cursor()
-  local index = vim.fn.line('.')
-  return vim.b.navitron.directory[index]
+  return require('navitron.listing').get()[vim.fn.line('.')]
 end
 
 function M.go_up(dir_count)
@@ -62,7 +61,7 @@ function M.open_home()
 end
 
 local function create_file(name, callback)
-  local absolute_path = vim.b.navitron.path .. '/' .. name
+  local absolute_path = vim.fs.joinpath(vim.b.navitron.path, name)
 
   vim.fn.writefile({}, absolute_path)
   require('navitron.render').render()
@@ -74,7 +73,7 @@ local function create_file(name, callback)
 end
 
 local function create_directory(name, callback)
-  local absolute_path = vim.b.navitron.path .. '/' .. name
+  local absolute_path = vim.fs.joinpath(vim.b.navitron.path, name)
 
   vim.fn.mkdir(absolute_path)
   require('navitron.render').render()
@@ -155,7 +154,6 @@ local function move_entry(entry, path)
   vim.fn.mkdir(vim.fn.fnamemodify(new_path, ':h'), 'p')
 
   vim.fn.rename(entry.path, new_path)
-  entry.path = path
 
   require('navitron.render').render()
   utils.focus_cursor_over_path(path)

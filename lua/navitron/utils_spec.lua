@@ -1,5 +1,15 @@
 local utils = require('navitron.utils')
 
+--- @return navitron.Entry
+local function entry(name)
+  return {
+    type = 'file',
+    name = name,
+    pretty_name = name,
+    path = '/tmp/' .. name,
+  }
+end
+
 describe('utils', function()
   before_each(function()
     local bufnr = vim.api.nvim_create_buf(false, true)
@@ -19,13 +29,11 @@ describe('utils', function()
   describe('focus_cursor_over_path', function()
     before_each(function()
       vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'a', 'b', 'c' })
-      vim.b.navitron = {
-        directory = {
-          { path = '/tmp/a' },
-          { path = '/tmp/b' },
-          { path = '/tmp/c' },
-        },
-      }
+      require('navitron.listing').set({
+        entry('a'),
+        entry('b'),
+        entry('c'),
+      })
     end)
 
     it('moves the cursor to the line matching the path', function()

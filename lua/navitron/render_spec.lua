@@ -51,6 +51,23 @@ describe('render', function()
     )
   end)
 
+  it('draws filenames containing newlines on one line', function()
+    vim.fn.delete(dir .. '/file.txt')
+    vim.fn.writefile({}, dir .. '/new\nline')
+    require('navitron.render').render()
+
+    assert.equal('new\0line', vim.fn.getline(4):gsub('\n', '\0'))
+    assert.equal(5, vim.fn.line('$'))
+  end)
+
+  it('leaves registers alone when the listing shrinks', function()
+    vim.fn.setreg('"', 'precious')
+    vim.fn.delete(dir .. '/file.txt')
+    require('navitron.render').render()
+
+    assert.equal('precious', vim.fn.getreg('"'))
+  end)
+
   it('highlights whole lines by entry type', function()
     assert.are.same({
       ['.git/'] = 'navitronHiddenEntry',

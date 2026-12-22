@@ -16,11 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Entries are highlighted with extmarks instead of syntax rules. Highlight group
   names are unchanged.
+- Neovim 0.13 is now required.
+- Large directories open several times faster. They are read with `vim.fs.dir()`
+  and scanned once per visit instead of three or four times.
+- `b:navitron` only holds the `path`. The `directory` list is gone.
+- `setup()` disables Neovim's builtin directory browser (`:help dir.lua`).
+- `wildignore` no longer hides entries.
 
 ### Fixed
 
 - Yanks, searches, and motions no longer trip over a concealed `{type}:` prefix.
   Buffer lines contain only what you see.
+- Directories with special characters in their name (`[`, `*`, `$`) list their
+  contents instead of appearing empty.
+- Redrawing a shorter listing no longer overwrites the unnamed register.
 
 ## [0.4.0] - 2026-09-09
 

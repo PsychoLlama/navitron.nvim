@@ -53,7 +53,7 @@ describe('search', function()
   it('records the filesystem type of each entry', function()
     local entries = search(dir)
 
-    assert.equal('dir', find(entries, 'beta').type)
+    assert.equal('directory', find(entries, 'beta').type)
     assert.equal('file', find(entries, 'alpha.txt').type)
   end)
 
@@ -75,6 +75,26 @@ describe('search', function()
     local entries = search(dir)
 
     assert.is_true(index_of(entries, 'beta') < index_of(entries, 'alpha.txt'))
+  end)
+
+  it('reads directories with special characters in the name', function()
+    for _, name in ipairs({ '[brackets]', '$HOME', '*', 'back\\slash' }) do
+      local path = dir .. '/' .. name
+      vim.fn.mkdir(path)
+      vim.fn.writefile({}, path .. '/inner')
+
+      assert.equal(path .. '/inner', search(path)[1].path)
+    end
+  end)
+
+  it('reads the filesystem root', function()
+    local entry = search('/')[1]
+
+    assert.equal('/' .. entry.name, entry.path)
+  end)
+
+  it('returns nothing for a missing directory', function()
+    assert.same({}, search(dir .. '/missing'))
   end)
 
   it('resolves the target of a symlink', function()

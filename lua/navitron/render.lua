@@ -12,10 +12,7 @@ local function set_contents(contents)
   setlocal('modifiable', true)
   setlocal('readonly', false)
 
-  vim.fn.setline(1, contents)
-  if vim.fn.line('$') > #contents then
-    vim.cmd('silent ' .. #contents + 1 .. ',$ delete')
-  end
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, contents)
 
   setlocal('modifiable', false)
   setlocal('readonly', true)
@@ -25,11 +22,14 @@ end
 --- @param entry navitron.Entry
 --- @return string
 local function describe(entry)
+  local line = entry.pretty_name
+
   if entry.type == 'link' then
-    return entry.pretty_name .. ' -> ' .. entry.target
+    line = line .. ' -> ' .. entry.target
   end
 
-  return entry.pretty_name
+  -- Filenames can contain newlines. Vim represents them as NUL within a line.
+  return (line:gsub('\n', '\0'))
 end
 
 --- Color each line by its entry type. Extmarks belong to the buffer, so every
@@ -40,28 +40,23 @@ local function highlight(entries, contents)
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
 
   for index, entry in ipairs(entries) do
-    local group = highlights.for_entry(entry)
-
-    if group then
-      vim.api.nvim_buf_set_extmark(0, namespace, index - 1, 0, {
-        end_col = #contents[index],
-        hl_group = group,
-      })
-    end
+    vim.api.nvim_buf_set_extmark(0, namespace, index - 1, 0, {
+      end_col = #contents[index],
+      hl_group = highlights.for_entry(entry),
+    })
   end
 end
 
 --- Refresh the current directory and draw it on the buffer.
 function M.render()
-  local state = vim.b.navitron
-  state.directory = require('navitron.search')(state.path)
-  vim.b.navitron = state
+  local entries = require('navitron.search')(vim.b.navitron.path)
+  require('navitron.listing').set(entries)
 
-  local contents = vim.tbl_map(describe, state.directory)
+  local contents = vim.tbl_map(describe, entries)
   set_contents(contents)
 
   highlights.define()
-  highlight(state.directory, contents)
+  highlight(entries, contents)
 end
 
 return M

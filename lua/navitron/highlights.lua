@@ -1,16 +1,16 @@
 local M = {}
 
---- Highlight groups for each entry type, keyed by `getftype()`.
+--- Highlight groups for each entry type, keyed by libuv type.
 --- @type table<string, string>
 local ENTRY_GROUPS = {
-  dir = 'navitronDirectoryEntry',
+  directory = 'navitronDirectoryEntry',
   file = 'navitronFileEntry',
   link = 'navitronSymlinkEntry',
   socket = 'navitronSocketEntry',
   fifo = 'navitronFifoEntry',
-  cdev = 'navitronCharacterDeviceEntry',
-  bdev = 'navitronBlockDeviceEntry',
-  other = 'navitronUnknownEntry',
+  char = 'navitronCharacterDeviceEntry',
+  block = 'navitronBlockDeviceEntry',
+  unknown = 'navitronUnknownEntry',
 }
 
 --- Fallbacks for groups the user or colorscheme hasn't defined.
@@ -39,9 +39,9 @@ end
 
 --- Choose the highlight group for an entry.
 --- @param entry navitron.Entry
---- @return string? group Nil if the type is unknown, e.g. it was just deleted.
+--- @return string group
 function M.for_entry(entry)
-  local hideable = entry.type == 'dir' or entry.type == 'file'
+  local hideable = entry.type == 'directory' or entry.type == 'file'
 
   if hideable and vim.startswith(entry.name, '.') then
     return 'navitronHiddenEntry'
