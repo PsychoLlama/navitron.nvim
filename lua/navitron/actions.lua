@@ -128,7 +128,8 @@ function M.open_new_directory()
   end)
 end
 
--- Recursively delete the file or directory under the cursor.
+--- Recursively delete the file or directory under the cursor. Runs in the
+--- background, since large directories can take a while.
 function M.delete()
   local entry = get_file_or_directory_under_cursor()
 
@@ -140,13 +141,26 @@ function M.delete()
     return
   end
 
-  vim.fn.delete(entry.path, 'rf') -- YOLO
+  local buffer = vim.api.nvim_get_current_buf()
 
-  -- Keep the cursor on the same line so it lands on the next entry, rather
-  -- than letting the shrinking buffer bump it to the bottom.
-  local line = vim.fn.line('.')
-  require('navitron.render').render()
-  vim.fn.cursor(math.min(line, vim.fn.line('$')), 1)
+  -- YOLO. Detached so quitting doesn't leave it half deleted.
+  vim.system(
+    { 'rm', '-rf', '--', entry.path },
+    { detach = true },
+    vim.schedule_wrap(function(result)
+      if result.code ~= 0 then
+        vim.notify(
+          'Navitron: ' .. vim.trim(result.stderr),
+          vim.log.levels.ERROR
+        )
+      end
+
+      -- The buffer could be hidden or gone by now.
+      if vim.api.nvim_buf_is_valid(buffer) and vim.b[buffer].navitron then
+        require('navitron.render').render(buffer)
+      end
+    end)
+  )
 end
 
 local function move_entry(entry, path)

@@ -14,16 +14,18 @@ vim.api.nvim_create_autocmd('BufWipeout', {
   end,
 })
 
---- Get the entries shown in the current buffer.
+--- Get the entries shown in a buffer.
+--- @param buffer? integer Defaults to the current buffer.
 --- @return navitron.Entry[]
-function M.get()
-  return listings[vim.api.nvim_get_current_buf()] or {}
+function M.get(buffer)
+  return listings[buffer or vim.api.nvim_get_current_buf()] or {}
 end
 
---- Set the entries shown in the current buffer.
+--- Set the entries shown in a buffer.
+--- @param buffer integer
 --- @param entries navitron.Entry[]
-function M.set(entries)
-  listings[vim.api.nvim_get_current_buf()] = entries
+function M.set(buffer, entries)
+  listings[buffer] = entries
 end
 
 return M

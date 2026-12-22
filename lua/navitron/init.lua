@@ -31,6 +31,14 @@ local function initialize_navitron_buffer(path)
     path = normalized_path == '' and '/' or normalized_path,
   }
 
+  -- Run `:!` and friends from the directory on screen. Fails without permission
+  -- to enter the directory, but we might still be able to list it.
+  pcall(vim.api.nvim_cmd, {
+    cmd = 'bcd',
+    args = { vim.b.navitron.path },
+    magic = { file = false, bar = false },
+  }, {})
+
   require('navitron.keymap').init()
 end
 
@@ -84,6 +92,9 @@ function M.open(directory_path)
   if vim.fn.isdirectory(directory_path) == 0 then
     error('Navitron: Not a directory: ' .. directory_path)
   end
+
+  -- Relative paths would break after changing directories.
+  directory_path = vim.fn.fnamemodify(directory_path, ':p')
 
   -- `open(...)` can be called from existing buffers. Make sure we're
   -- operating in a new buffer, rather than overwriting an old.

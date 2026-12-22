@@ -29,7 +29,7 @@ describe('utils', function()
   describe('focus_cursor_over_path', function()
     before_each(function()
       vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'a', 'b', 'c' })
-      require('navitron.listing').set({
+      require('navitron.listing').set(vim.api.nvim_get_current_buf(), {
         entry('a'),
         entry('b'),
         entry('c'),

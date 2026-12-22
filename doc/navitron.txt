@@ -16,6 +16,9 @@ for directory management, and faster loading.
 I built this file browser for my own needs. I'm gonna break stuff and overfit
 it to my own workflow.
 
+Listings on screen refresh when Neovim regains focus. Each one also sets its
+buffer's working directory (|:bcd|), so |:!| and |gf| work relative to it.
+
 Requires Neovim 0.13 or newer.
 
 ==============================================================================
@@ -39,7 +42,7 @@ There are several actions built in:
 - open: Open the file or directory under the cursor.
 - new_file: Create a new file.
 - new_directory: Create a new directory.
-- delete: Delete the file or directory under the cursor.
+- delete: Delete the file or directory under the cursor (in the background).
 - open_new_file: Create a new file and open it.
 - open_new_directory: Create a new directory and open it.
 - rename: Rename the file or directory under the cursor (only filename) 

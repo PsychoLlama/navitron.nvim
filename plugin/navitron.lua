@@ -18,6 +18,14 @@ vim.api.nvim_create_autocmd({ 'BufEnter' }, {
   end,
 })
 
+-- Files may have changed while we were away.
+vim.api.nvim_create_autocmd({ 'FocusGained', 'VimResume' }, {
+  group = vim.api.nvim_create_augroup('navitron.refresh', {}),
+  callback = function()
+    require('navitron.render').render_visible()
+  end,
+})
+
 -- Remember the last open file so we can auto-focus it.
 vim.api.nvim_create_autocmd({ 'BufLeave' }, {
   group = vim.api.nvim_create_augroup('navitron.autofocus', {}),

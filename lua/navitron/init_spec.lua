@@ -70,4 +70,28 @@ describe('navitron', function()
   it('disables the builtin directory browser', function()
     assert.is_true(vim.g.loaded_nvim_dir_plugin)
   end)
+
+  it('refreshes when neovim regains focus', function()
+    navitron.open(dir)
+    vim.fn.writefile({}, dir .. '/new.txt')
+    vim.api.nvim_exec_autocmds('FocusGained', {})
+
+    assert.equal('new.txt', vim.fn.getline(2))
+  end)
+
+  it('uses the listing as the working directory', function()
+    local cwd = vim.fn.getcwd()
+    navitron.open(dir)
+    assert.equal(vim.uv.fs_realpath(dir), vim.uv.fs_realpath(vim.fn.getcwd()))
+
+    vim.cmd.enew()
+    assert.equal(cwd, vim.fn.getcwd())
+  end)
+
+  it('resolves relative paths', function()
+    navitron.open('lua')
+
+    assert.equal(vim.fn.getcwd(-1, -1) .. '/lua', vim.b.navitron.path)
+    assert.equal('navitron/', vim.fn.getline(1))
+  end)
 end)

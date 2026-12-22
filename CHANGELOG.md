@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `package.nix` and a flake overlay (`overlays.default`) build the plugin with
   the caller's nixpkgs, sparing them a second package set to evaluate.
+- Listings on screen refresh when Neovim regains focus. The cursor stays on its
+  entry if lines move.
+- Listings set the buffer's working directory (`:help :bcd`), so `:!` and `gf`
+  work relative to what you see.
 
 ### Changed
 
@@ -19,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Neovim 0.13 is now required.
 - Large directories open several times faster. They are read with `vim.fs.dir()`
   and scanned once per visit instead of three or four times.
+- Symlink targets are virtual text. Yanks and searches only see the link's name.
+- Deleting happens in the background. Failures are reported.
 - `b:navitron` only holds the `path`. The `directory` list is gone.
 - `setup()` disables Neovim's builtin directory browser (`:help dir.lua`).
 - `wildignore` no longer hides entries.
