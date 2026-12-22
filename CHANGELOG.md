@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Large directories open several times faster. They are read with `vim.fs.dir()`
   and scanned once per visit instead of three or four times.
 - Symlink targets are virtual text. Yanks and searches only see the link's name.
-- Deleting can be canceled with `<C-c>`. Failures are reported.
+- Failed deletes are reported.
 - `b:navitron` only holds the `path`. The `directory` list is gone.
 - `setup()` disables Neovim's builtin directory browser (`:help dir.lua`).
 - `wildignore` no longer hides entries.

@@ -151,7 +151,7 @@ function M.open_new_directory()
 end
 
 --- Recursively delete the file or directory under the cursor. Blocks until it
---- finishes so the listing never shows something half deleted. `<C-c>` cancels.
+--- finishes so the listing never shows something half deleted.
 function M.delete()
   local entry = get_file_or_directory_under_cursor()
 
@@ -165,25 +165,21 @@ function M.delete()
 
   -- Clear the confirmation first, or both messages trigger a hit-enter prompt.
   vim.cmd.redraw()
-  vim.api.nvim_echo({
-    { 'Deleting ' .. entry.name .. '... (<C-c> to cancel)' },
-  }, false, {})
+  vim.api.nvim_echo({ { 'Deleting ' .. entry.name .. '...' } }, false, {})
   vim.cmd.redraw()
 
-  -- YOLO. Waiting on a process (unlike `vim.fn.delete`) can be interrupted.
-  local command = vim.system({ 'rm', '-rf', '--', entry.path })
-  local finished, result = pcall(command.wait, command)
+  -- YOLO. Don't use `vim.fs.rm` here. It expands environment variables in
+  -- nested paths, so it chokes on directories with names like `$HOME`.
+  local result = vim.fn.delete(entry.path, 'rf')
 
   vim.api.nvim_echo({ { '' } }, false, {})
   require('navitron.render').render()
 
-  if not finished then
+  if result ~= 0 then
     vim.notify(
-      'Navitron: Stopped. ' .. entry.name .. ' may be partially deleted.',
-      vim.log.levels.WARN
+      "Navitron: Couldn't delete all of " .. entry.name,
+      vim.log.levels.ERROR
     )
-  elseif result.code ~= 0 then
-    vim.notify('Navitron: ' .. vim.trim(result.stderr), vim.log.levels.ERROR)
   end
 end
 

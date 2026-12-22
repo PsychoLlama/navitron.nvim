@@ -59,6 +59,15 @@ describe('actions', function()
       assert.is_not_nil(vim.uv.fs_stat(dir .. '/sub/nested/file'))
     end)
 
+    it('takes names literally', function()
+      vim.fn.mkdir(dir .. '/sub/$HOME')
+      vim.fn.writefile({}, dir .. '/sub/$HOME/file')
+      actions.delete()
+
+      assert.is_nil(message)
+      assert.is_nil(vim.uv.fs_stat(dir .. '/sub'))
+    end)
+
     it('reports failures', function()
       vim.uv.fs_chmod(dir, tonumber('555', 8))
       vim.fn.cursor(2, 1)
