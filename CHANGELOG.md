@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `package.nix` and a flake overlay (`overlays.default`) build the plugin with
   the caller's nixpkgs, sparing them a second package set to evaluate.
 
+### Changed
+
+- Entries are highlighted with extmarks instead of syntax rules. Highlight group
+  names are unchanged.
+
+### Fixed
+
+- Yanks, searches, and motions no longer trip over a concealed `{type}:` prefix.
+  Buffer lines contain only what you see.
+
 ## [0.4.0] - 2026-09-09
 
 ### Added
